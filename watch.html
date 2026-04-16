@@ -1,0 +1,271 @@
+{% extends "base.html" %}
+{% block title %}{{ video.title }} — ViewTube{% endblock %}
+
+{% block extra_css %}
+.watch-layout{display:grid;grid-template-columns:1fr 360px;gap:28px;}
+.video-section{}
+.video-player-wrap{border-radius:14px;overflow:hidden;background:#000;aspect-ratio:16/9;margin-bottom:18px;}
+.video-player-wrap video{width:100%;height:100%;display:block;}
+.video-title{font-size:20px;font-weight:600;line-height:1.3;margin-bottom:12px;}
+.video-meta-bar{display:flex;align-items:center;justify-content:space-between;padding-bottom:14px;border-bottom:1px solid var(--border);margin-bottom:14px;flex-wrap:wrap;gap:12px;}
+.channel-info{display:flex;align-items:center;gap:12px;}
+.ch-avatar-lg{width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:700;flex-shrink:0;}
+.ch-name{font-weight:600;font-size:15px;}
+.ch-subs{font-size:12px;color:var(--muted);}
+.action-btns{display:flex;gap:10px;align-items:center;flex-wrap:wrap;}
+.action-btn{display:flex;align-items:center;gap:7px;padding:9px 18px;border-radius:22px;background:var(--surface2);border:1px solid var(--border);cursor:pointer;font-size:14px;font-weight:500;transition:all .15s;color:var(--text);}
+.action-btn:hover{border-color:var(--accent);color:var(--accent);}
+.action-btn.liked{background:rgba(255,45,45,.15);border-color:var(--accent);color:var(--accent);}
+.action-btn.subscribed{background:var(--surface2);color:var(--muted);}
+.sub-btn{padding:9px 20px;border-radius:22px;background:var(--accent);border:none;color:#fff;font-size:14px;font-weight:600;cursor:pointer;transition:opacity .2s;}
+.sub-btn:hover{opacity:.85;}
+.sub-btn.subscribed{background:var(--surface2);border:1px solid var(--border);color:var(--muted);}
+.description-box{background:var(--surface);border-radius:12px;padding:16px;margin-bottom:24px;font-size:14px;line-height:1.6;color:#ccc;}
+.description-box .stats-row{font-weight:600;color:var(--text);margin-bottom:8px;font-size:13px;}
+.description-text{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;}
+.description-text.expanded{display:block;}
+.show-more-btn{background:none;border:none;color:var(--accent);cursor:pointer;font-size:13px;margin-top:8px;font-weight:500;}
+
+/* COMMENTS */
+.comments-section{}
+.comments-title{font-size:18px;font-weight:600;margin-bottom:18px;}
+.comment-form{display:flex;gap:12px;margin-bottom:24px;}
+.comment-form .ch-avatar{background:linear-gradient(135deg,#6c63ff,#3ecf8e);}
+.comment-input-wrap{flex:1;}
+.comment-input{width:100%;background:transparent;border:none;border-bottom:2px solid var(--border);padding:8px 0;color:var(--text);font-size:14px;outline:none;transition:border-color .2s;resize:none;}
+.comment-input:focus{border-bottom-color:var(--accent);}
+.comment-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:10px;}
+.comment-actions button{padding:8px 18px;border-radius:20px;font-size:13px;font-weight:600;cursor:pointer;border:none;}
+.btn-cancel{background:transparent;color:var(--muted);}
+.btn-cancel:hover{color:var(--text);}
+.btn-post{background:var(--accent);color:#fff;}
+.btn-post:hover{opacity:.85;}
+.comment-list{display:flex;flex-direction:column;gap:18px;}
+.comment-item{display:flex;gap:12px;}
+.comment-body{flex:1;}
+.comment-author{font-size:13px;font-weight:600;margin-bottom:4px;}
+.comment-author span{font-size:11px;color:var(--muted);font-weight:400;margin-left:8px;}
+.comment-text{font-size:14px;line-height:1.5;color:#ddd;}
+.comment-del{background:none;border:none;color:var(--muted);cursor:pointer;font-size:12px;margin-top:4px;}
+.comment-del:hover{color:var(--accent);}
+.no-login-note{font-size:13px;color:var(--muted);padding:12px 0;}
+
+/* RELATED */
+.related-section{}
+.related-title{font-size:16px;font-weight:600;margin-bottom:14px;}
+.related-card{display:flex;gap:10px;margin-bottom:14px;cursor:pointer;transition:opacity .15s;}
+.related-card:hover{opacity:.8;}
+.related-thumb{width:168px;flex-shrink:0;aspect-ratio:16/9;border-radius:8px;overflow:hidden;background:var(--surface2);}
+.related-thumb img,.related-thumb .rthumb-ph{width:100%;height:100%;object-fit:cover;display:flex;align-items:center;justify-content:center;font-size:28px;}
+.related-info{flex:1;min-width:0;}
+.related-title-text{font-size:13px;font-weight:500;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-bottom:4px;}
+.related-channel{font-size:12px;color:var(--muted);}
+.related-stats{font-size:12px;color:var(--muted);}
+{% endblock %}
+
+{% block content %}
+<main class="main">
+<div class="watch-layout">
+
+  <!-- LEFT: Video + info + comments -->
+  <div class="video-section">
+    <div class="video-player-wrap">
+      <video id="main-player" controls autoplay>
+        <source src="/uploads/{{ video.filename }}" type="video/mp4">
+        Your browser does not support HTML5 video.
+      </video>
+    </div>
+
+    <h1 class="video-title">{{ video.title }}</h1>
+
+    <div class="video-meta-bar">
+      <div class="channel-info">
+        <a href="/channel/{{ video.author.id }}" class="ch-avatar-lg">{{ video.author.username[0].upper() }}</a>
+        <div>
+          <a href="/channel/{{ video.author.id }}" class="ch-name">{{ video.author.username }}</a>
+          <div class="ch-subs" id="sub-count-display">{{ video.author.subscriber_count | format_count }} subscribers</div>
+        </div>
+        {% if user and user.id != video.user_id %}
+        <button class="sub-btn {% if subscribed %}subscribed{% endif %}" id="sub-btn"
+                onclick="toggleSubscribe({{ video.user_id }})">
+          {% if subscribed %}Subscribed{% else %}Subscribe{% endif %}
+        </button>
+        {% endif %}
+      </div>
+
+      <div class="action-btns">
+        <button class="action-btn {% if liked %}liked{% endif %}" id="like-btn"
+                onclick="toggleLike('{{ video.id }}')">
+          👍 <span id="like-count">{{ video.like_count | format_count }}</span>
+        </button>
+        <button class="action-btn" onclick="shareVideo()">↗ Share</button>
+      </div>
+    </div>
+
+    <div class="description-box">
+      <div class="stats-row">{{ video.view_count | format_count }} views · {{ video.created_at | time_ago }} · {{ video.category }}</div>
+      <div class="description-text" id="desc-text">{{ video.description or 'No description provided.' }}</div>
+      {% if video.description and video.description|length > 200 %}
+      <button class="show-more-btn" id="show-more" onclick="toggleDesc()">Show more</button>
+      {% endif %}
+    </div>
+
+    <!-- COMMENTS -->
+    <div class="comments-section">
+      <div class="comments-title">{{ video.comments|length }} Comments</div>
+
+      {% if user %}
+      <div class="comment-form">
+        <div class="ch-avatar">{{ user.username[0].upper() }}</div>
+        <div class="comment-input-wrap">
+          <textarea class="comment-input" id="comment-input" rows="1"
+                    placeholder="Add a comment..."
+                    oninput="this.style.height='auto';this.style.height=this.scrollHeight+'px'"></textarea>
+          <div class="comment-actions" id="comment-actions" style="display:none;">
+            <button class="btn-cancel" onclick="cancelComment()">Cancel</button>
+            <button class="btn-post" onclick="postComment('{{ video.id }}')">Comment</button>
+          </div>
+        </div>
+      </div>
+      {% else %}
+      <p class="no-login-note"><a href="/login" style="color:var(--accent)">Sign in</a> to like and comment.</p>
+      {% endif %}
+
+      <div class="comment-list" id="comment-list">
+        {% for c in comments %}
+        <div class="comment-item" id="comment-{{ c.id }}">
+          <div class="ch-avatar" style="width:36px;height:36px;font-size:14px;flex-shrink:0;">
+            {{ c.author.username[0].upper() }}
+          </div>
+          <div class="comment-body">
+            <div class="comment-author">
+              {{ c.author.username }}
+              <span>{{ c.created_at | time_ago }}</span>
+            </div>
+            <div class="comment-text">{{ c.text }}</div>
+            {% if user and user.id == c.user_id %}
+            <button class="comment-del" onclick="deleteComment({{ c.id }})">🗑 Delete</button>
+            {% endif %}
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <!-- RIGHT: Related videos -->
+  <div class="related-section">
+    <div class="related-title">Up Next</div>
+    {% for v in related %}
+    <a class="related-card" href="/watch/{{ v.id }}">
+      <div class="related-thumb">
+        {% if v.thumbnail %}
+        <img src="/uploads/{{ v.thumbnail }}" alt="{{ v.title }}" loading="lazy">
+        {% else %}
+        <div class="rthumb-ph">🎬</div>
+        {% endif %}
+      </div>
+      <div class="related-info">
+        <div class="related-title-text">{{ v.title }}</div>
+        <div class="related-channel">{{ v.author.username }}</div>
+        <div class="related-stats">{{ v.view_count | format_count }} views · {{ v.created_at | time_ago }}</div>
+      </div>
+    </a>
+    {% endfor %}
+  </div>
+
+</div>
+</main>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const loggedIn = {{ 'true' if user else 'false' }};
+
+function requireLogin() {
+  if (!loggedIn) { window.location.href = '/login'; return false; }
+  return true;
+}
+
+// LIKE
+async function toggleLike(videoId) {
+  if (!requireLogin()) return;
+  const btn = document.getElementById('like-btn');
+  const res = await fetch(`/api/like/${videoId}`, { method: 'POST' });
+  const data = await res.json();
+  document.getElementById('like-count').textContent = data.count;
+  btn.classList.toggle('liked', data.liked);
+}
+
+// SUBSCRIBE
+async function toggleSubscribe(channelId) {
+  if (!requireLogin()) return;
+  const btn = document.getElementById('sub-btn');
+  const res = await fetch(`/api/subscribe/${channelId}`, { method: 'POST' });
+  const data = await res.json();
+  btn.textContent = data.subscribed ? 'Subscribed' : 'Subscribe';
+  btn.classList.toggle('subscribed', data.subscribed);
+  document.getElementById('sub-count-display').textContent = data.count + ' subscribers';
+}
+
+// COMMENT FORM
+const input = document.getElementById('comment-input');
+const actions = document.getElementById('comment-actions');
+if (input) {
+  input.addEventListener('focus', () => actions && (actions.style.display = 'flex'));
+}
+function cancelComment() {
+  if (input) input.value = '';
+  if (actions) actions.style.display = 'none';
+}
+async function postComment(videoId) {
+  const text = input.value.trim();
+  if (!text) return;
+  const res = await fetch(`/api/comment/${videoId}`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ text })
+  });
+  const data = await res.json();
+  if (data.error) return;
+  const list = document.getElementById('comment-list');
+  const html = `
+    <div class="comment-item" id="comment-${data.id}">
+      <div class="ch-avatar" style="width:36px;height:36px;font-size:14px;flex-shrink:0;">${data.avatar}</div>
+      <div class="comment-body">
+        <div class="comment-author">${data.username} <span>just now</span></div>
+        <div class="comment-text">${data.text}</div>
+        <button class="comment-del" onclick="deleteComment(${data.id})">🗑 Delete</button>
+      </div>
+    </div>`;
+  list.insertAdjacentHTML('afterbegin', html);
+  input.value = '';
+  actions.style.display = 'none';
+}
+async function deleteComment(id) {
+  if (!confirm('Delete this comment?')) return;
+  await fetch(`/api/delete_comment/${id}`, { method: 'DELETE' });
+  document.getElementById(`comment-${id}`)?.remove();
+}
+
+// SHARE
+function shareVideo() {
+  if (navigator.share) {
+    navigator.share({ title: document.title, url: window.location.href });
+  } else {
+    navigator.clipboard.writeText(window.location.href)
+      .then(() => alert('Link copied to clipboard!'));
+  }
+}
+
+// DESCRIPTION TOGGLE
+let descExpanded = false;
+function toggleDesc() {
+  const el = document.getElementById('desc-text');
+  const btn = document.getElementById('show-more');
+  descExpanded = !descExpanded;
+  el.classList.toggle('expanded', descExpanded);
+  if (btn) btn.textContent = descExpanded ? 'Show less' : 'Show more';
+}
+</script>
+{% endblock %}

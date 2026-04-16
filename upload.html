@@ -1,0 +1,165 @@
+{% extends "base.html" %}
+{% block title %}Upload Video — ViewTube{% endblock %}
+
+{% block extra_css %}
+.upload-wrap{max-width:680px;margin:0 auto;}
+.upload-header{font-family:'Bebas Neue',sans-serif;font-size:36px;letter-spacing:2px;margin-bottom:6px;background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.upload-sub{font-size:14px;color:var(--muted);margin-bottom:32px;}
+.upload-form{display:flex;flex-direction:column;gap:20px;}
+.field-group{display:flex;flex-direction:column;gap:8px;}
+.field-label{font-size:13px;font-weight:600;color:var(--text);}
+.field-input,.field-textarea,.field-select{background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:12px 16px;color:var(--text);font-size:14px;outline:none;transition:border-color .2s;width:100%;}
+.field-input:focus,.field-textarea:focus,.field-select:focus{border-color:var(--accent);}
+.field-textarea{resize:vertical;min-height:100px;line-height:1.5;}
+.field-select option{background:var(--surface2);}
+.drop-zone{border:2px dashed var(--border);border-radius:14px;padding:48px 24px;text-align:center;cursor:pointer;transition:all .2s;position:relative;}
+.drop-zone:hover,.drop-zone.dragover{border-color:var(--accent);background:rgba(255,45,45,.04);}
+.drop-zone input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%;}
+.drop-icon{font-size:48px;margin-bottom:12px;}
+.drop-title{font-size:16px;font-weight:600;margin-bottom:6px;}
+.drop-sub{font-size:13px;color:var(--muted);}
+.drop-selected{color:var(--accent);font-weight:500;margin-top:8px;font-size:13px;}
+.visibility-row{display:flex;gap:12px;}
+.vis-option{flex:1;border:2px solid var(--border);border-radius:12px;padding:14px;cursor:pointer;transition:all .2s;text-align:center;}
+.vis-option input{display:none;}
+.vis-option:has(input:checked){border-color:var(--accent);background:rgba(255,45,45,.08);}
+.vis-icon{font-size:24px;margin-bottom:6px;}
+.vis-label{font-size:14px;font-weight:600;}
+.vis-desc{font-size:12px;color:var(--muted);}
+.upload-btn{background:linear-gradient(135deg,var(--accent),var(--accent2));border:none;border-radius:12px;padding:16px;color:#fff;font-size:16px;font-weight:700;cursor:pointer;transition:opacity .2s;letter-spacing:.5px;}
+.upload-btn:hover{opacity:.9;}
+.upload-btn:disabled{opacity:.5;cursor:not-allowed;}
+.progress-wrap{display:none;background:var(--surface2);border-radius:10px;overflow:hidden;height:8px;}
+.progress-bar{height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));width:0%;transition:width .3s;border-radius:10px;}
+.preview-video{width:100%;border-radius:10px;margin-top:12px;display:none;max-height:200px;}
+{% endblock %}
+
+{% block content %}
+<main class="main">
+<div class="upload-wrap">
+  <div class="upload-header">Upload Video</div>
+  <div class="upload-sub">Share your content with the ViewTube community</div>
+
+  <form class="upload-form" method="POST" action="/upload" enctype="multipart/form-data" id="upload-form">
+
+    <!-- Video file -->
+    <div class="field-group">
+      <div class="field-label">Video File *</div>
+      <div class="drop-zone" id="drop-zone">
+        <input type="file" name="video" id="video-input" accept="video/*" required onchange="onVideoSelected(this)">
+        <div class="drop-icon">🎬</div>
+        <div class="drop-title">Drag & drop your video here</div>
+        <div class="drop-sub">MP4, WebM, MOV, AVI · Max 200MB</div>
+        <div class="drop-selected" id="video-name"></div>
+      </div>
+      <video class="preview-video" id="video-preview" controls></video>
+    </div>
+
+    <!-- Thumbnail -->
+    <div class="field-group">
+      <div class="field-label">Thumbnail (optional)</div>
+      <div class="drop-zone" style="padding:24px;" id="thumb-zone">
+        <input type="file" name="thumbnail" id="thumb-input" accept="image/*" onchange="onThumbSelected(this)">
+        <div class="drop-icon" style="font-size:32px;">🖼️</div>
+        <div class="drop-title" style="font-size:14px;">Upload thumbnail image</div>
+        <div class="drop-sub">JPG, PNG, WebP recommended</div>
+        <div class="drop-selected" id="thumb-name"></div>
+      </div>
+    </div>
+
+    <!-- Title -->
+    <div class="field-group">
+      <div class="field-label">Title *</div>
+      <input class="field-input" type="text" name="title" placeholder="Give your video a catchy title..." required maxlength="200">
+    </div>
+
+    <!-- Description -->
+    <div class="field-group">
+      <div class="field-label">Description</div>
+      <textarea class="field-textarea" name="description" placeholder="Tell viewers about your video..."></textarea>
+    </div>
+
+    <!-- Category -->
+    <div class="field-group">
+      <div class="field-label">Category</div>
+      <select class="field-select" name="category">
+        {% for cat in categories %}
+        <option value="{{ cat }}">{{ cat }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <!-- Visibility -->
+    <div class="field-group">
+      <div class="field-label">Visibility</div>
+      <div class="visibility-row">
+        <label class="vis-option">
+          <input type="radio" name="visibility" value="public" checked>
+          <div class="vis-icon">🌍</div>
+          <div class="vis-label">Public</div>
+          <div class="vis-desc">Anyone can watch</div>
+        </label>
+        <label class="vis-option">
+          <input type="radio" name="visibility" value="private">
+          <div class="vis-icon">🔒</div>
+          <div class="vis-label">Private</div>
+          <div class="vis-desc">Only you can see</div>
+        </label>
+      </div>
+    </div>
+
+    <!-- Progress -->
+    <div class="progress-wrap" id="progress-wrap">
+      <div class="progress-bar" id="progress-bar"></div>
+    </div>
+
+    <button class="upload-btn" type="submit" id="submit-btn">⬆ Upload Video</button>
+  </form>
+</div>
+</main>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function onVideoSelected(input) {
+  const file = input.files[0];
+  if (!file) return;
+  document.getElementById('video-name').textContent = '✓ ' + file.name;
+  const url = URL.createObjectURL(file);
+  const preview = document.getElementById('video-preview');
+  preview.src = url;
+  preview.style.display = 'block';
+}
+
+function onThumbSelected(input) {
+  const file = input.files[0];
+  if (!file) return;
+  document.getElementById('thumb-name').textContent = '✓ ' + file.name;
+}
+
+// Drag and drop styling
+['drop-zone', 'thumb-zone'].forEach(id => {
+  const zone = document.getElementById(id);
+  if (!zone) return;
+  zone.addEventListener('dragover', e => { e.preventDefault(); zone.classList.add('dragover'); });
+  zone.addEventListener('dragleave', () => zone.classList.remove('dragover'));
+  zone.addEventListener('drop', () => zone.classList.remove('dragover'));
+});
+
+// Upload progress simulation
+document.getElementById('upload-form').addEventListener('submit', function() {
+  const btn = document.getElementById('submit-btn');
+  const pw = document.getElementById('progress-wrap');
+  const pb = document.getElementById('progress-bar');
+  btn.disabled = true;
+  btn.textContent = 'Uploading...';
+  pw.style.display = 'block';
+  let w = 0;
+  const iv = setInterval(() => {
+    w = Math.min(w + Math.random() * 8, 90);
+    pb.style.width = w + '%';
+    if (w >= 90) clearInterval(iv);
+  }, 200);
+});
+</script>
+{% endblock %}

@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{% block title %}ViewTube{% endblock %}</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:#0a0a0a; --surface:#141414; --surface2:#1e1e1e; --border:#2a2a2a;
+  --accent:#ff2d2d; --accent2:#ff6b35; --text:#f0f0f0; --muted:#888;
+  --sidebar-w:240px; --topbar-h:60px;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;min-height:100vh;}
+a{color:inherit;text-decoration:none;}
+button,input,textarea,select{font-family:'DM Sans',sans-serif;}
+
+/* TOPBAR */
+.topbar{position:fixed;top:0;left:0;right:0;height:var(--topbar-h);background:rgba(10,10,10,.97);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 20px;gap:16px;z-index:200;}
+.logo{font-family:'Bebas Neue',sans-serif;font-size:26px;letter-spacing:2px;background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;white-space:nowrap;flex-shrink:0;}
+.logo span{-webkit-text-fill-color:var(--text);}
+.search-bar{flex:1;max-width:560px;margin:0 auto;display:flex;}
+.search-bar input{flex:1;background:var(--surface2);border:1px solid var(--border);border-right:none;border-radius:24px 0 0 24px;padding:9px 18px;color:var(--text);font-size:14px;outline:none;transition:border-color .2s;}
+.search-bar input:focus{border-color:var(--accent);}
+.search-bar button{background:var(--surface2);border:1px solid var(--border);border-left:none;border-radius:0 24px 24px 0;padding:9px 16px;color:var(--muted);cursor:pointer;transition:color .2s;}
+.search-bar button:hover{color:var(--text);}
+.topbar-right{display:flex;align-items:center;gap:12px;margin-left:auto;}
+.icon-btn{width:36px;height:36px;border-radius:50%;background:var(--surface2);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--muted);font-size:15px;transition:all .2s;flex-shrink:0;text-decoration:none;}
+.icon-btn:hover{color:var(--text);border-color:var(--accent);}
+.avatar-btn{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;cursor:pointer;flex-shrink:0;border:none;}
+.auth-btn{padding:8px 18px;border-radius:22px;font-size:13px;font-weight:600;cursor:pointer;border:1px solid var(--border);background:transparent;color:var(--text);transition:all .2s;}
+.auth-btn.primary{background:var(--accent);border-color:var(--accent);color:#fff;}
+.auth-btn:hover{border-color:var(--accent);}
+.auth-btn.primary:hover{opacity:.85;}
+
+/* SIDEBAR */
+.sidebar{position:fixed;top:var(--topbar-h);left:0;bottom:0;width:var(--sidebar-w);background:var(--bg);border-right:1px solid var(--border);overflow-y:auto;padding:14px 0;z-index:100;scrollbar-width:none;}
+.sidebar::-webkit-scrollbar{display:none;}
+.nav-item{display:flex;align-items:center;gap:14px;padding:10px 20px;cursor:pointer;border-radius:10px;margin:1px 8px;transition:all .15s;font-size:14px;color:#ccc;text-decoration:none;}
+.nav-item:hover{background:var(--surface2);color:var(--text);}
+.nav-item.active{background:rgba(255,45,45,.12);color:var(--accent);font-weight:500;}
+.nav-icon{font-size:18px;width:22px;text-align:center;}
+.sidebar-label{font-size:11px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);padding:10px 20px 6px;}
+.sidebar-divider{height:1px;background:var(--border);margin:8px 16px;}
+
+/* MAIN */
+.main{margin-left:var(--sidebar-w);margin-top:var(--topbar-h);padding:28px;min-height:calc(100vh - var(--topbar-h));}
+
+/* FLASH MESSAGES */
+.flash-wrap{position:fixed;top:72px;right:20px;z-index:999;display:flex;flex-direction:column;gap:8px;}
+.flash{padding:12px 20px;border-radius:10px;font-size:14px;font-weight:500;animation:slideIn .3s ease;max-width:340px;}
+.flash.success{background:#0f2e1a;border:1px solid #1e6b3a;color:#4ade80;}
+.flash.error{background:#2e0f0f;border:1px solid #6b1e1e;color:#f87171;}
+.flash.warning{background:#2e2200;border:1px solid #6b5000;color:#fbbf24;}
+@keyframes slideIn{from{opacity:0;transform:translateX(20px);}to{opacity:1;transform:translateX(0);}}
+
+/* CARDS */
+.card{cursor:pointer;transition:transform .2s;}
+.card:hover{transform:translateY(-2px);}
+.thumb-wrap{position:relative;border-radius:12px;overflow:hidden;aspect-ratio:16/9;background:var(--surface2);margin-bottom:12px;}
+.thumb-wrap video,.thumb-wrap img{width:100%;height:100%;object-fit:cover;display:block;}
+.thumb-overlay{position:absolute;inset:0;background:rgba(0,0,0,.3);opacity:0;transition:opacity .2s;display:flex;align-items:center;justify-content:center;}
+.card:hover .thumb-overlay{opacity:1;}
+.play-btn{width:52px;height:52px;border-radius:50%;background:rgba(255,45,45,.9);display:flex;align-items:center;justify-content:center;font-size:20px;transform:scale(.9);transition:transform .15s;}
+.card:hover .play-btn{transform:scale(1);}
+.duration-badge{position:absolute;bottom:8px;right:8px;background:rgba(0,0,0,.85);color:#fff;font-size:11px;font-weight:600;padding:2px 7px;border-radius:5px;}
+.card-meta{display:flex;gap:11px;align-items:flex-start;}
+.ch-avatar{width:36px;height:36px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;background:linear-gradient(135deg,var(--accent),var(--accent2));}
+.card-info{flex:1;min-width:0;}
+.card-title{font-size:14px;font-weight:500;line-height:1.4;margin-bottom:4px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+.card-channel{font-size:12px;color:var(--muted);margin-bottom:2px;}
+.card-channel:hover{color:var(--text);}
+.card-stats{font-size:12px;color:var(--muted);}
+
+/* GRID */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:22px;}
+
+/* CHIPS */
+.chips{display:flex;gap:10px;margin-bottom:26px;flex-wrap:wrap;}
+.chip{padding:7px 16px;border-radius:20px;background:var(--surface2);border:1px solid var(--border);font-size:13px;font-weight:500;cursor:pointer;transition:all .15s;white-space:nowrap;color:#ccc;text-decoration:none;}
+.chip:hover{border-color:var(--muted);color:var(--text);}
+.chip.active{background:var(--text);color:var(--bg);border-color:var(--text);}
+
+/* SECTION TITLE */
+.section-title{font-family:'Bebas Neue',sans-serif;font-size:22px;letter-spacing:1.5px;margin-bottom:16px;margin-top:28px;display:flex;align-items:center;gap:10px;}
+.section-title::after{content:'';flex:1;height:1px;background:var(--border);margin-left:8px;}
+.section-dot{width:8px;height:8px;border-radius:50%;background:var(--accent);flex-shrink:0;}
+
+/* EMPTY STATE */
+.empty-state{text-align:center;padding:80px 20px;color:var(--muted);}
+.empty-state .emoji{font-size:64px;display:block;margin-bottom:16px;}
+.empty-state h2{font-size:20px;color:var(--text);margin-bottom:8px;}
+
+/* SCROLLBAR */
+::-webkit-scrollbar{width:6px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px;}
+::-webkit-scrollbar-thumb:hover{background:var(--muted);}
+
+{% block extra_css %}{% endblock %}
+</style>
+</head>
+<body>
+
+<!-- TOPBAR -->
+<header class="topbar">
+  <a href="/" class="logo">VIEW<span>TUBE</span></a>
+  <form class="search-bar" action="/" method="get">
+    {% if request.args.get('cat') %}
+    <input type="hidden" name="cat" value="{{ request.args.get('cat') }}">
+    {% endif %}
+    <input type="text" name="q" placeholder="Search videos, channels..." value="{{ q|default('') }}">
+    <button type="submit">🔍</button>
+  </form>
+  <div class="topbar-right">
+    {% if user %}
+      <a href="/upload" class="icon-btn" title="Upload">＋</a>
+      <a href="/channel/{{ user.id }}" class="avatar-btn">{{ user.username[0].upper() }}</a>
+      <a href="/logout" class="auth-btn">Logout</a>
+    {% else %}
+      <a href="/login" class="auth-btn">Log in</a>
+      <a href="/signup" class="auth-btn primary">Sign up</a>
+    {% endif %}
+  </div>
+</header>
+
+<!-- SIDEBAR -->
+<nav class="sidebar">
+  <a class="nav-item {% if request.path == '/' %}active{% endif %}" href="/"><span class="nav-icon">🏠</span> Home</a>
+  {% if user %}
+  <a class="nav-item" href="/channel/{{ user.id }}"><span class="nav-icon">👤</span> Your Channel</a>
+  <a class="nav-item" href="/upload"><span class="nav-icon">⬆️</span> Upload</a>
+  {% endif %}
+  <div class="sidebar-divider"></div>
+  <div class="sidebar-label">Explore</div>
+  <a class="nav-item" href="/?cat=Gaming"><span class="nav-icon">🎮</span> Gaming</a>
+  <a class="nav-item" href="/?cat=Music"><span class="nav-icon">🎵</span> Music</a>
+  <a class="nav-item" href="/?cat=Tech"><span class="nav-icon">💻</span> Tech</a>
+  <a class="nav-item" href="/?cat=Science"><span class="nav-icon">🔬</span> Science</a>
+  <a class="nav-item" href="/?cat=Cooking"><span class="nav-icon">🍕</span> Cooking</a>
+  <a class="nav-item" href="/?cat=Travel"><span class="nav-icon">✈️</span> Travel</a>
+  <a class="nav-item" href="/?cat=Sports"><span class="nav-icon">🏅</span> Sports</a>
+  <a class="nav-item" href="/?cat=Education"><span class="nav-icon">📚</span> Education</a>
+  <a class="nav-item" href="/?cat=Vlogs"><span class="nav-icon">📹</span> Vlogs</a>
+  <a class="nav-item" href="/?cat=Comedy"><span class="nav-icon">😂</span> Comedy</a>
+  <div class="sidebar-divider"></div>
+  {% if not user %}
+  <a class="nav-item" href="/login"><span class="nav-icon">🔑</span> Sign in</a>
+  {% endif %}
+</nav>
+
+<!-- FLASH MESSAGES -->
+{% with messages = get_flashed_messages(with_categories=true) %}
+{% if messages %}
+<div class="flash-wrap" id="flash-wrap">
+  {% for category, message in messages %}
+  <div class="flash {{ category }}">{{ message }}</div>
+  {% endfor %}
+</div>
+{% endif %}
+{% endwith %}
+
+<!-- CONTENT -->
+{% block content %}{% endblock %}
+
+<script>
+// Auto-dismiss flash messages
+setTimeout(() => {
+  const fw = document.getElementById('flash-wrap');
+  if (fw) fw.style.transition='opacity .5s', fw.style.opacity='0', setTimeout(()=>fw.remove(),500);
+}, 4000);
+</script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

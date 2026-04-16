@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Sign Up — ViewTube{% endblock %}
+{% block extra_css %}
+.auth-wrap{max-width:420px;margin:60px auto 0;padding:0 16px;}
+.auth-card{background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:40px 36px;}
+.auth-logo{font-family:'Bebas Neue',sans-serif;font-size:32px;letter-spacing:2px;background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:6px;}
+.auth-sub{font-size:14px;color:var(--muted);margin-bottom:30px;}
+.auth-form{display:flex;flex-direction:column;gap:16px;}
+.auth-input{background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:13px 16px;color:var(--text);font-size:14px;outline:none;transition:border-color .2s;width:100%;}
+.auth-input:focus{border-color:var(--accent);}
+.auth-btn-main{background:linear-gradient(135deg,var(--accent),var(--accent2));border:none;border-radius:10px;padding:14px;color:#fff;font-size:15px;font-weight:700;cursor:pointer;transition:opacity .2s;width:100%;}
+.auth-btn-main:hover{opacity:.9;}
+.auth-switch{text-align:center;margin-top:18px;font-size:14px;color:var(--muted);}
+.auth-switch a{color:var(--accent);font-weight:500;}
+.terms{font-size:12px;color:var(--muted);text-align:center;}
+{% endblock %}
+{% block content %}
+<main class="main">
+<div class="auth-wrap">
+  <div class="auth-card">
+    <div class="auth-logo">VIEW<span style="-webkit-text-fill-color:var(--text);">TUBE</span></div>
+    <div class="auth-sub">Join ViewTube today 🎬</div>
+    <form class="auth-form" method="POST">
+      <input class="auth-input" type="text" name="username" placeholder="Choose a username" required maxlength="40" autofocus>
+      <input class="auth-input" type="email" name="email" placeholder="Email address" required>
+      <input class="auth-input" type="password" name="password" placeholder="Create a password" required minlength="6">
+      <button class="auth-btn-main" type="submit">Create Account</button>
+      <div class="terms">By signing up you agree to our Terms of Service.</div>
+    </form>
+    <div class="auth-switch">Already have an account? <a href="/login">Log in</a></div>
+  </div>
+</div>
+</main>
+{% endblock %}

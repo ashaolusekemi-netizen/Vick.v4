@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}ViewTube — Watch, Upload, Share{% endblock %}
+
+{% block extra_css %}
+.thumb-placeholder{width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:48px;background:linear-gradient(135deg,#1a1a2e,#16213e);}
+{% endblock %}
+
+{% block content %}
+<main class="main">
+
+  <!-- Category chips -->
+  <div class="chips">
+    <a href="/" class="chip {% if not selected_cat or selected_cat=='All' %}active{% endif %}">All</a>
+    {% for cat in categories %}
+    {% if cat != 'All' %}
+    <a href="/?cat={{ cat }}{% if q %}&q={{ q }}{% endif %}" class="chip {% if selected_cat == cat %}active{% endif %}">{{ cat }}</a>
+    {% endif %}
+    {% endfor %}
+  </div>
+
+  {% if q %}
+  <div class="section-title"><div class="section-dot"></div> Results for "{{ q }}"</div>
+  {% elif selected_cat and selected_cat != 'All' %}
+  <div class="section-title"><div class="section-dot"></div> {{ selected_cat }}</div>
+  {% else %}
+  <div class="section-title"><div class="section-dot"></div> Recommended</div>
+  {% endif %}
+
+  {% if videos %}
+  <div class="grid">
+    {% for v in videos %}
+    <a class="card" href="/watch/{{ v.id }}" style="animation:fadeUp .4s ease {{ loop.index0 * 0.05 }}s both;">
+      <div class="thumb-wrap">
+        {% if v.thumbnail %}
+        <img src="/uploads/{{ v.thumbnail }}" alt="{{ v.title }}" loading="lazy">
+        {% else %}
+        <div class="thumb-placeholder">🎬</div>
+        {% endif %}
+        <div class="thumb-overlay"><div class="play-btn">▶</div></div>
+      </div>
+      <div class="card-meta">
+        <a class="ch-avatar" href="/channel/{{ v.author.id }}" onclick="event.stopPropagation()">
+          {{ v.author.username[0].upper() }}
+        </a>
+        <div class="card-info">
+          <div class="card-title">{{ v.title }}</div>
+          <a class="card-channel" href="/channel/{{ v.author.id }}" onclick="event.stopPropagation()">
+            {{ v.author.username }}
+          </a>
+          <div class="card-stats">{{ v.view_count | format_count }} views · {{ v.created_at | time_ago }}</div>
+        </div>
+      </div>
+    </a>
+    {% endfor %}
+  </div>
+
+  {% else %}
+  <div class="empty-state">
+    <span class="emoji">📭</span>
+    <h2>No videos found</h2>
+    <p>{% if q %}Try a different search term.{% else %}Be the first to upload!{% endif %}</p>
+    {% if user %}
+    <a href="/upload" style="display:inline-block;margin-top:20px;padding:12px 28px;background:var(--accent);border-radius:24px;color:#fff;font-weight:600;">Upload Video</a>
+    {% endif %}
+  </div>
+  {% endif %}
+
+</main>
+
+<style>
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px);}to{opacity:1;transform:translateY(0);}}
+</style>
+{% endblock %}
